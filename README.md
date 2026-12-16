@@ -14,16 +14,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start.ps1
 
 Если порт занят, добавьте в `.env` строку `APP_PORT=8081` и запустите скрипт снова. Команда `docker compose down` останавливает приложение. Задачи сохраняются до следующего запуска.
 
-### С телефона или другого компьютера
-
-Подключите оба устройства к одной доверенной сети Wi-Fi или Ethernet. На компьютере с Docker запустите планер с флагом `-Lan` и откройте на втором устройстве адрес, который скрипт покажет для Ethernet или Wi-Fi.
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start.ps1 -Lan
-```
-
-С телефона достаточно браузера. Все устройства, которые открывают этот адрес, работают с одним списком задач. У копии, запущенной на другом компьютере, свой список.
-
 ### macOS и Linux
 
 Скопируйте `.env.example` в `.env`, заполните `POSTGRES_PASSWORD` и выполните `docker compose up --build --wait`. Для доступа в той же сети задайте `APP_HOST=0.0.0.0`.
@@ -34,25 +24,3 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start.ps1 -Lan
 2. Выберите «В работе», а после выполнения — «Готово». После обновления страницы статус сохранится.
 3. Нажмите «Скачать CSV», чтобы получить список в файле `tasks.csv`.
 4. Нажмите «Удалить» и подтвердите действие, если задача больше не нужна.
-
-## Локальный запуск без Docker
-
-В PostgreSQL создайте базу `task_manager` и выполните в ней `database/schema.sql`. Скопируйте `backend/.env.example` в `backend/.env` и укажите данные подключения. Запустите сервер и интерфейс в двух терминалах.
-
-```powershell
-npm.cmd --prefix backend ci
-npm.cmd --prefix backend start
-```
-
-```powershell
-npm.cmd --prefix frontend ci
-npm.cmd --prefix frontend run dev
-```
-
-Адрес интерфейса покажет Vite. Для выгрузки из той же базы можно запустить скрипт Python.
-
-```powershell
-py -3.15 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r scripts/requirements.txt
-.\.venv\Scripts\python.exe scripts/export_tasks.py
-```
