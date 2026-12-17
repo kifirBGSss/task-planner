@@ -15,6 +15,17 @@ app.get('/health', async (req, res) => {
     }
 });
 
+app.use('/tasks', express.json(), require('./routes/tasks'));
+
+app.use((err, req, res, next) => {
+    if (res.headersSent) return next(err);
+    if (err.status >= 400 && err.status < 500) {
+        return res.status(err.status).json({ error: 'Некорректный запрос' });
+    }
+    console.error(err.message);
+    res.status(500).json({ error: 'Ошибка сервера' });
+});
+
 const server = app.listen(port, host, () => {
     console.log(`Listening on http://${host}:${server.address().port}`);
 });

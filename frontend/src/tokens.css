@@ -1,0 +1,38 @@
+:root {
+    --color-paper: oklch(94.8% .015 90);
+    --color-sheet: oklch(98.4% .009 92);
+    --color-well: oklch(91.4% .018 92);
+    --color-ink: oklch(25.6% .025 149);
+    --color-muted: oklch(44% .023 149);
+    --color-rule: oklch(83% .024 93);
+    --color-field-border: oklch(54% .028 149);
+    --color-masthead: oklch(85.5% .124 85);
+    --color-accent: oklch(87% .143 88);
+    --color-accent-hover: oklch(91% .12 88);
+    --color-accent-ink: var(--color-ink);
+    --color-focus: oklch(43% .165 283);
+    --color-inverse: oklch(96% .02 95);
+    --color-inverse-muted: oklch(77% .023 133);
+    --color-dark-field: oklch(33% .025 150);
+    --color-dark-field-hover: oklch(38% .025 150);
+    --color-dark-border: oklch(62% .024 139);
+    --color-new: oklch(91% .024 84);
+    --color-progress: oklch(91% .085 89);
+    --color-done: oklch(89% .053 145);
+    --color-error: oklch(39% .126 29);
+    --color-error-surface: oklch(94% .033 31);
+
+    --font-display: "Bahnschrift", "Segoe UI", sans-serif;
+    --font-body: "Segoe UI", Arial, sans-serif;
+    --space-2xs: 4px;
+    --space-xs: 8px;
+    --space-sm: 12px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+    --space-2xl: 48px;
+    --control-height: 44px;
+    --container: 1320px;
+    --gutter: 32px;
+    --radius: 4px;
+}
