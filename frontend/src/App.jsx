@@ -6,9 +6,20 @@ const filters = { all: 'Все', new: 'Новые', in_progress: 'В работ�
 export default function App() {
     const [tasks, setTasks] = useState([]);
     const [filter, setFilter] = useState('all');
+    const [search, setSearch] = useState('');
     const [busy, setBusy] = useState(true);
     const [error, setError] = useState('');
-    const visible = filter === 'all' ? tasks : tasks.filter(t => t.status === filter);
+
+    const query = search.trim().toLowerCase();
+    const matches = query ? tasks.filter(task =>
+        task.title.toLowerCase().includes(query) || task.description?.toLowerCase().includes(query)
+    ) : tasks;
+    const visible = filter === 'all' ? matches : matches.filter(t => t.status === filter);
+
+    function resetFilters() {
+        setSearch('');
+        setFilter('all');
+    }
 
     useEffect(() => {
         let active = true;
@@ -44,7 +55,7 @@ export default function App() {
                 description: data.get('description').trim() || null,
             });
             setTasks(list => [...list, task]);
-            setFilter('all');
+            resetFilters();
             form.reset();
         });
     }
@@ -93,12 +104,19 @@ export default function App() {
                     </form>
                 </section>
                 <section className="list-panel">
-                    <h2>Список задач</h2>
+                    <div className="panel-heading">
+                        <h2>Список задач</h2>
+                        <div className="search-field">
+                            <label htmlFor="search">Поиск по задачам</label>
+                            <input id="search" type="search" placeholder="Название или описание"
+                                value={search} onChange={e => setSearch(e.target.value)} />
+                        </div>
+                    </div>
                     <div className="filter-rail" role="group" aria-label="Фильтр по статусу">
                         {Object.entries(filters).map(([key, label]) => (
                             <button key={key} className="filter" aria-pressed={filter === key} onClick={() => setFilter(key)}>
                                 {label}<span className="filter-count">
-                                    {key === 'all' ? tasks.length : tasks.filter(t => t.status === key).length}
+                                    {key === 'all' ? matches.length : matches.filter(t => t.status === key).length}
                                 </span>
                             </button>
                         ))}
@@ -131,9 +149,12 @@ export default function App() {
                                 ))}
                             </tbody>
                         </table>
-                    </div> : <p className="list-message" role="status">
-                        {busy && error ? 'Список недоступен' : busy ? 'Загрузка…' : tasks.length ? 'Нет задач с таким статусом' : 'Пока нет задач'}
-                    </p>}
+                    </div> : <div className="list-message" role="status">
+                        {busy ? (error ? 'Список недоступен' : 'Загрузка…') : !tasks.length ? 'Пока нет задач' : <>
+                            <p>{query ? 'По вашему запросу ничего не найдено' : 'Нет задач с таким статусом'}</p>
+                            <button className="text-button" onClick={resetFilters}>Сбросить фильтры</button>
+                        </>}
+                    </div>}
                 </section>
             </div>
         </main>
