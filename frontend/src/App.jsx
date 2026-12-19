@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { request } from './api';
+import { downloadCsv } from './csv';
 
 const filters = { all: 'Все', new: 'Новые', in_progress: 'В работе', done: 'Готовые' };
 
@@ -33,7 +34,7 @@ export default function App() {
         return () => { active = false; };
     }, []);
 
-    async function save(action, message = 'Не удалось сохранить задачу.') {
+    async function run(action, message = 'Не удалось сохранить задачу.') {
         setBusy(true);
         setError('');
         try {
@@ -49,7 +50,7 @@ export default function App() {
         event.preventDefault();
         const form = event.currentTarget;
         const data = new FormData(form);
-        save(async () => {
+        run(async () => {
             const task = await request('/tasks', 'POST', {
                 title: data.get('title').trim(),
                 description: data.get('description').trim() || null,
@@ -61,15 +62,22 @@ export default function App() {
     }
 
     function changeStatus(id, status) {
-        save(async () => {
+        run(async () => {
             const updated = await request(`/tasks/${id}`, 'PUT', { status });
             setTasks(list => list.map(t => t.id === id ? updated : t));
         });
     }
 
+    function exportCsv() {
+        run(async () => {
+            const tasks = await request('/tasks');
+            downloadCsv(tasks);
+        }, 'Не удалось скачать CSV.');
+    }
+
     function remove(task) {
         if (!window.confirm(`Удалить задачу «${task.title}»?`)) return;
-        save(async () => {
+        run(async () => {
             await request(`/tasks/${task.id}`, 'DELETE');
             setTasks(list => list.filter(t => t.id !== task.id));
         }, 'Не удалось удалить задачу.');
@@ -82,6 +90,10 @@ export default function App() {
                     <span className="planner-mark" aria-hidden="true" />
                     <h1>Планер задач</h1>
                 </div>
+                <button className="export-button" type="button" disabled={busy} onClick={exportCsv}>
+                    <span className="download-mark" aria-hidden="true" />
+                    Скачать CSV
+                </button>
             </div>
         </header>
         <main className="shell">
