@@ -38,6 +38,19 @@ function Initialize-Settings {
     [IO.File]::WriteAllText($file, $text + "POSTGRES_PASSWORD=$password`n", [Text.UTF8Encoding]::new($false))
 }
 
+function Connect-Database {
+    $ErrorActionPreference = 'Continue'
+    $check = 'PGPASSWORD=$POSTGRES_PASSWORD psql -X -w -h db -U task_planner -d task_planner -Atqc ''SELECT 1'''
+    $login = docker.exe compose exec -T db sh -c $check 2>&1
+    if (!$LASTEXITCODE) { return }
+    if ("$login" -notmatch 'password authentication failed for user "task_planner"') { throw $step }
+
+    # При повторной распаковке .env новый, а в томе PostgreSQL остаётся старый пароль.
+    $reset = '{ printenv POSTGRES_PASSWORD; printenv POSTGRES_PASSWORD; } | psql -X -w -U task_planner -d task_planner -v ON_ERROR_STOP=1 -c ''\password task_planner'''
+    Invoke-Compose exec -T db sh -c $reset | Out-Null
+    Invoke-Compose exec -T db sh -c $check | Out-Null
+}
+
 function Find-WebPort([int]$port) {
     $ErrorActionPreference = 'Continue'
     $current = docker.exe compose port web 80 2>$null
@@ -96,8 +109,7 @@ try {
     $step = 'Не запустилась PostgreSQL. Проверьте контейнер db и свободное место на диске.'
     Invoke-Compose up -d --wait --wait-timeout 90 db | Out-Null
     $step = 'Не удалось подключиться к PostgreSQL. Проверьте пароль в .env и контейнер db.'
-    $check = 'PGPASSWORD=$POSTGRES_PASSWORD psql -X -w -h db -U task_planner -d task_planner -Atqc ''SELECT 1'''
-    Invoke-Compose exec -T db sh -c $check | Out-Null
+    Connect-Database
 
     $step = 'Не удалось собрать приложение. Проверьте интернет и файлы проекта.'
     Invoke-Compose build | Out-Null
